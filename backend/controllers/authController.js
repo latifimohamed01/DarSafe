@@ -41,11 +41,9 @@ exports.register = async (req, res) => {
             role: role || 'user'
         });
 
-        const token = generateToken(user.id, user.username, user.role);
-
         res.status(201).json({
             success: true,
-            token,
+            message: "Account created successfully. Pending admin approval.",
             user: {
                 id: user.id,
                 username: user.username,
@@ -95,18 +93,37 @@ exports.login = async (req, res) => {
             });
         }
 
+        // Check if user is active (waiting for admin approval)
+        if (user.is_active === 0) {
+            return res.status(403).json({
+                success: false,
+                message: 'Votre compte est en attente d\'approbation par un administrateur'
+            });
+        }
+
         // Generate token
         const token = generateToken(user.id, user.username, user.role);
 
-        res.status(200).json({
-            success: true,
-            token,
-            user: {
-                id: user.id,
-                username: user.username,
-                role: user.role
-            }
-        });
+        // Set cookie
+        const cookieOptions = {
+            expires: new Date(
+                Date.now() + process.env.JWT_COOKIE_EXPIRE * 24 * 60 * 60 * 1000
+            ),
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax'
+        };
+
+        res.status(200)
+            .cookie('jwt', token, cookieOptions)
+            .json({
+                success: true,
+                user: {
+                    id: user.id,
+                    username: user.username,
+                    role: user.role
+                }
+            });
 
     } catch (error) {
         console.error('Login error:', error);
@@ -115,6 +132,21 @@ exports.login = async (req, res) => {
             message: 'Server error during login'
         });
     }
+};
+
+// @desc    Logout user / clear cookie
+// @route   POST /api/auth/logout
+// @access  Private (but can be public)
+exports.logout = (req, res) => {
+    res.cookie('jwt', 'none', {
+        expires: new Date(Date.now() + 10 * 1000),
+        httpOnly: true
+    });
+
+    res.status(200).json({
+        success: true,
+        message: 'Logged out successfully'
+    });
 };
 
 // @desc    Get current user

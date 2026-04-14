@@ -1,51 +1,37 @@
 require('dotenv').config();
-const express = require('express');
-const db = require('./db');
-const path = require('path');
-const fs = require('fs');
 
-const app = express();
-// Add CORS middleware
+const express = require('express');
 const cors = require('cors');
+const cookieParser = require('cookie-parser');
+const db = require('./db');
+const bcrypt = require('bcryptjs');
+
+// Routes
+const adminUsersRoutes = require('./routes/adminUsers');
+const authRoutes = require('./routes/authRoutes');
+const messageRoutes = require('./routes/messageRoutes');
+const app = express();
+const PORT = process.env.PORT || 5000;
+const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:3000';
+
+//
+// Middleware
+//
 app.use(cors({
-    origin: 'http://localhost:3000',
+    origin: ['http://localhost:3000', 'http://localhost:3000', process.env.CLIENT_URL],
     credentials: true
 }));
-const PORT = process.env.PORT || 5000;
 
-// Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
 
-// CORS middleware
-app.use((req, res, next) => {
-    res.header('Access-Control-Allow-Origin', process.env.CLIENT_URL || 'http://localhost:3000');
-    res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
-    res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-    if (req.method === 'OPTIONS') {
-        return res.sendStatus(200);
-    }
-    next();
-});
+// Optional: make db globally accessible like your MariaDB example
+global.db = db;
 
-// Import routes dynamically
-const routesPath = path.join(__dirname, 'routes');
-if (fs.existsSync(routesPath)) {
-    fs.readdirSync(routesPath).forEach(file => {
-        if (file.endsWith('.js')) {
-            const routeName = file.replace('.js', '');
-            try {
-                const route = require(`./routes/${file}`);
-                app.use(`/api/${routeName}`, route);
-                console.log(`✅ Route loaded: /api/${routeName}`);
-            } catch (error) {
-                console.error(`❌ Error loading route ${file}:`, error.message);
-            }
-        }
-    });
-}
-
-// Basic route for testing
+//
+// Basic routes
+//
 app.get('/', (req, res) => {
     res.json({
         message: 'BBL API Server',
@@ -54,97 +40,170 @@ app.get('/', (req, res) => {
     });
 });
 
-// Health check endpoint
-app.get('/health', (req, res) => {
-    res.json({
-        status: 'healthy',
-        database: 'connected',
-        timestamp: new Date().toISOString()
-    });
-});
-
-// 404 handler - FIXED: removed the '*' pattern
-app.use((req, res) => {
-    res.status(404).json({
-        error: 'Route not found',
-        path: req.originalUrl
-    });
-});
-
-// Error handling middleware
-app.use((err, req, res, next) => {
-    console.error('Error:', err.stack);
-    res.status(err.status || 500).json({
-        error: err.message || 'Internal server error',
-        ...(process.env.NODE_ENV === 'development' && { stack: err.stack })
-    });
-});
-
-// Database initialization
-const initializeDatabase = async () => {
+app.get('/health', async (req, res) => {
     try {
-        // Check if users table exists and create default admin if needed
-        const users = await db.query('SELECT COUNT(*) as count FROM users');
+        await db.get('SELECT 1 as ok');
+        res.json({
+            status: 'healthy',
+            database: 'connected',
+            timestamp: new Date().toISOString()
+        });
+    } catch (error) {
+        res.status(500).json({
+            status: 'unhealthy',
+            database: 'disconnected',
+            error: error.message,
+            timestamp: new Date().toISOString()
+        });
+    }
+});
 
-        if (users[0].count === 0) {
-            console.log('No users found, creating default admin user...');
+//
+// Start server
+//
+(async () => {
+    try {
+        // Wait until SQLite is ready
+        let connected = false;
+        while (!connected) {
+            try {
+                await db.get('SELECT 1 as ok');
+                connected = true;
+                console.log('✅ SQLite database is ready');
+            } catch (err) {
+                console.log('⏳ Waiting for SQLite database to be ready...');
+                await new Promise(res => setTimeout(res, 1000));
+            }
+        }
 
-            const bcrypt = require('bcryptjs');
+        // Make sure users table exists with all required columns
+        await db.exec(`
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT UNIQUE NOT NULL,
+                password TEXT NOT NULL,
+                role TEXT NOT NULL,
+                first_name TEXT DEFAULT '',
+                last_name TEXT DEFAULT '',
+                email TEXT DEFAULT '',
+                phone_number TEXT DEFAULT '',
+                is_active INTEGER DEFAULT 0,
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+            )
+        `);
+
+        // Migration logic: Add missing columns if table already existed with old schema
+        const tableInfo = await db.query("PRAGMA table_info(users)");
+        const existingColumns = tableInfo.map(c => c.name);
+        
+        const expectedColumns = [
+            { name: 'first_name', type: 'TEXT DEFAULT \'\'' },
+            { name: 'last_name', type: 'TEXT DEFAULT \'\'' },
+            { name: 'email', type: 'TEXT DEFAULT \'\'' },
+            { name: 'phone_number', type: 'TEXT DEFAULT \'\'' },
+            { name: 'is_active', type: 'INTEGER DEFAULT 0' },
+            { name: 'created_at', type: 'DATETIME DEFAULT CURRENT_TIMESTAMP' }
+        ];
+
+        for (const col of expectedColumns) {
+            if (!existingColumns.includes(col.name)) {
+                console.log(`🔧 Adding missing column "${col.name}" to users table...`);
+                await db.exec(`ALTER TABLE users ADD COLUMN ${col.name} ${col.type}`);
+            }
+        }
+
+        console.log('✅ users table schema verified');
+
+        // Create default admin if there are no users
+        const result = await db.get('SELECT COUNT(*) as count FROM users');
+
+        if (result.count === 0) {
+            console.log('⚠️ No users found, creating default admin user...');
+
             const salt = await bcrypt.genSalt(10);
             const hashedPassword = await bcrypt.hash('admin123', salt);
 
             await db.run(
-                'INSERT INTO users (username, password, role) VALUES (?, ?, ?)',
-                ['admin', hashedPassword, 'admin']
+                'INSERT INTO users (username, password, role, is_active) VALUES (?, ?, ?, ?)',
+                ['admin', hashedPassword, 'admin', 1]
             );
 
-            console.log('✅ Default admin user created (username: admin, password: admin123)');
+            console.log('✅ Default admin created');
+            console.log('   username: admin');
+            console.log('   password: admin123');
         }
 
-        console.log('✅ Database initialized successfully');
-    } catch (error) {
-        console.error('❌ Database initialization error:', error);
-        throw error;
-    }
-};
+        //
+        // Register routes
+        //
+        app.use('/api/auth', authRoutes);
+        app.use('/api/adminUsers', adminUsersRoutes);
+        app.use('/api/messages', messageRoutes);
 
-// Start server
-const startServer = async () => {
-    try {
-        await initializeDatabase();
-
-        const server = app.listen(PORT, () => {
-            console.log(`🚀 Server running on port ${PORT}`);
-            console.log(`📝 Environment: ${process.env.NODE_ENV || 'development'}`);
-            console.log(`🔗 Client URL: ${process.env.CLIENT_URL || 'http://localhost:3000'}`);
+        //
+        // 404 handler
+        //
+        app.use((req, res) => {
+            res.status(404).json({
+                error: 'Route not found',
+                path: req.originalUrl
+            });
         });
 
+        //
+        // Error handler
+        //
+        app.use((err, req, res, next) => {
+            console.error('❌ Server error:', err.stack);
+            res.status(err.status || 500).json({
+                error: err.message || 'Internal server error',
+                ...(process.env.NODE_ENV === 'development' && { stack: err.stack })
+            });
+        });
+
+        //
+        // Start Express
+        //
+        const server = app.listen(PORT, () => {
+            console.log(`✅ Express backend running at http://localhost:${PORT}`);
+            console.log(`📝 Environment: ${process.env.NODE_ENV || 'development'}`);
+            console.log(`🔗 Client URL: ${CLIENT_URL}`);
+        });
+
+        //
         // Graceful shutdown
-        const gracefulShutdown = async () => {
-            console.log('\n👋 Received shutdown signal');
+        //
+        const gracefulShutdown = async (signal) => {
+            console.log(`\n👋 Received ${signal}, shutting down gracefully...`);
 
             server.close(async () => {
-                console.log('📡 HTTP server closed');
-                if (db && typeof db.close === 'function') {
-                    await db.close();
+                try {
+                    console.log('📡 HTTP server closed');
+
+                    if (db && typeof db.close === 'function') {
+                        await db.close();
+                    }
+
+                    console.log('🔒 SQLite database connection closed');
+                    console.log('✅ Graceful shutdown completed');
+                    process.exit(0);
+                } catch (error) {
+                    console.error('❌ Error during shutdown:', error.message);
+                    process.exit(1);
                 }
-                console.log('👋 Graceful shutdown completed');
-                process.exit(0);
             });
 
             setTimeout(() => {
-                console.error('⚠️ Could not close connections in time, forcefully shutting down');
+                console.error('⚠️ Shutdown timeout reached, forcing exit');
                 process.exit(1);
             }, 10000);
         };
 
-        process.on('SIGTERM', gracefulShutdown);
-        process.on('SIGINT', gracefulShutdown);
+        process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+        process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
 
-    } catch (error) {
-        console.error('❌ Failed to start server:', error);
+    } catch (err) {
+        console.error('❌ Failed to start SQLite or Express:', err);
         process.exit(1);
     }
-};
-
-startServer();
+})();

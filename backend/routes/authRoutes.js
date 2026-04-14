@@ -4,6 +4,7 @@ const { body } = require('express-validator');
 const {
     register,
     login,
+    logout,
     getMe,
     changePassword,
     updateUser,
@@ -29,8 +30,8 @@ const registerValidation = [
         .withMessage('Password must contain at least one letter and one number'),
     body('role')
         .optional()
-        .isIn(['user', 'admin', 'moderator'])
-        .withMessage('Role must be either user, admin, or moderator')
+        .isIn(['admin', 'resident', 'agent de securité', 'agent de maintenance'])
+        .withMessage('Le rôle doit être admin, resident, agent de securité, ou agent de maintenance')
 ];
 
 const loginValidation = [
@@ -70,6 +71,7 @@ const updateUserValidation = [
 // Public routes
 router.post('/register', registerValidation, register);
 router.post('/login', loginValidation, login);
+router.post('/logout', logout);
 
 // Protected routes (any authenticated user)
 router.get('/me', protect, getMe);
