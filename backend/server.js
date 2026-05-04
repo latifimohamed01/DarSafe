@@ -10,6 +10,13 @@ const bcrypt = require('bcryptjs');
 const adminUsersRoutes = require('./routes/adminUsers');
 const authRoutes = require('./routes/authRoutes');
 const messageRoutes = require('./routes/messageRoutes');
+const incidentRoutes = require('./routes/incidentRoutes');
+const eventRoutes = require('./routes/eventRoutes');
+const dashboardRoutes = require('./routes/dashboardRoutes');
+const bookingRoutes = require('./routes/bookingRoutes');
+const sharedAreaRoutes = require('./routes/sharedAreaRoutes');
+const notificationRoutes = require('./routes/notificationRoutes');
+const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 5000;
 const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:3000';
@@ -18,13 +25,16 @@ const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:3000';
 // Middleware
 //
 app.use(cors({
-    origin: ['http://localhost:3000', 'http://localhost:3000', process.env.CLIENT_URL],
+    origin: true, // Echo origin to allow Flutter web dynamic ports
     credentials: true
 }));
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+
+// Serve static files from the uploads directory
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Optional: make db globally accessible like your MariaDB example
 global.db = db;
@@ -139,6 +149,12 @@ app.get('/health', async (req, res) => {
         app.use('/api/auth', authRoutes);
         app.use('/api/adminUsers', adminUsersRoutes);
         app.use('/api/messages', messageRoutes);
+        app.use('/api/incidents', incidentRoutes);
+        app.use('/api/events', eventRoutes);
+        app.use('/api/dashboard', dashboardRoutes);
+        app.use('/api/bookings', bookingRoutes);
+        app.use('/api/shared-areas', sharedAreaRoutes);
+        app.use('/api/notifications', notificationRoutes);
 
         //
         // 404 handler

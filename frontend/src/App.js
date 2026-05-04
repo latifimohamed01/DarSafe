@@ -6,6 +6,17 @@ import AdminUsers from './pages/admin/AdminUsers';
 import AdminApprovals from './pages/admin/AdminApprovals';
 import AdminLayout from './components/AdminLayout';
 import ConversationsPage from './pages/Conversation';
+import ReportIncident from './pages/ReportIncident';
+import IncidentsList from './pages/IncidentsList';
+import ScheduleEvent from './pages/ScheduleEvent';
+import EventsDashboard from './pages/EventsDashboard';
+import { ThemeProvider } from './contexts/ThemeContext';
+import { LanguageProvider } from './contexts/LanguageContext';
+
+import SharedAreas from './pages/SharedAreas';
+import MyBookings from './pages/MyBookings';
+import Dashboard from './pages/Dashboard';
+import EmergencyButton from './components/EmergencyButton';
 
 // General protected route: only checks if user is logged in
 const ProtectedRoute = ({ children }) => {
@@ -43,74 +54,126 @@ const AdminRoute = ({ children }) => {
 
 function App() {
     return (
-        <Router>
-            <Routes>
-                <Route path="/login" element={<Login />} />
-                <Route path="/register" element={<Register />} />
+        <ThemeProvider>
+            <LanguageProvider>
+                <Router>
+                    <Routes>
+                        <Route path="/login" element={<Login />} />
+                        <Route path="/register" element={<Register />} />
 
-                <Route
-                    path="/dashboard"
-                    element={
-                        <ProtectedRoute>
-                            <div className="p-8 bg-white/40 backdrop-blur-md rounded-3xl border border-white/20 shadow-xl">
-                                <h1 className="text-3xl font-black text-[#0a1a2a] mb-2 tracking-tight">
-                                    Bonjour! 👋
-                                </h1>
-                                <p className="text-slate-500 font-bold">
-                                    Bienvenue sur votre console d'administration immobilière.
-                                </p>
-                            </div>
-                        </ProtectedRoute>
-                    }
-                />
+                        <Route
+                            path="/dashboard"
+                            element={
+                                <ProtectedRoute>
+                                    <Dashboard />
+                                </ProtectedRoute>
+                            }
+                        />
 
-                <Route
-                    path="/admin/admin-users"
-                    element={
-                        <AdminRoute>
-                            <AdminUsers />
-                        </AdminRoute>
-                    }
-                />
-                <Route
-                    path="/admin/approvals"
-                    element={
-                        <AdminRoute>
-                            <AdminApprovals />
-                        </AdminRoute>
-                    }
-                />
+                        <Route
+                            path="/admin/admin-users"
+                            element={
+                                <AdminRoute>
+                                    <AdminUsers />
+                                </AdminRoute>
+                            }
+                        />
+                        <Route
+                            path="/admin/approvals"
+                            element={
+                                <AdminRoute>
+                                    <AdminApprovals />
+                                </AdminRoute>
+                            }
+                        />
 
-                <Route
-                    path="/messages"
-                    element={
-                        <ProtectedRoute>
-                            <ConversationsPage />
-                        </ProtectedRoute>
-                    }
-                />
+                        <Route
+                            path="/messages"
+                            element={
+                                <ProtectedRoute>
+                                    <ConversationsPage />
+                                </ProtectedRoute>
+                            }
+                        />
 
-                <Route
-                    path="/admin/messages"
-                    element={
-                        <ProtectedRoute>
-                            <ConversationsPage />
-                        </ProtectedRoute>
-                    }
-                />
+                        <Route
+                            path="/admin/messages"
+                            element={
+                                <ProtectedRoute>
+                                    <ConversationsPage />
+                                </ProtectedRoute>
+                            }
+                        />
 
-                <Route
-                    path="/admin/message"
-                    element={
-                        <ProtectedRoute>
-                            <ConversationsPage />
-                        </ProtectedRoute>
-                    }
-                />
+                        <Route
+                            path="/admin/message"
+                            element={
+                                <ProtectedRoute>
+                                    <ConversationsPage />
+                                </ProtectedRoute>
+                            }
+                        />
 
-                <Route path="/" element={<Navigate to="/login" replace />} />
-            </Routes>
-        </Router>
+                        <Route
+                            path="/incidents"
+                            element={
+                                <ProtectedRoute>
+                                    <IncidentsList />
+                                </ProtectedRoute>
+                            }
+                        />
+
+                        <Route
+                            path="/report-incident"
+                            element={
+                                <ProtectedRoute>
+                                    <ReportIncident />
+                                </ProtectedRoute>
+                            }
+                        />
+
+                        <Route
+                            path="/events"
+                            element={
+                                <ProtectedRoute>
+                                    <EventsDashboard />
+                                </ProtectedRoute>
+                            }
+                        />
+
+                        <Route
+                            path="/schedule-event"
+                            element={
+                                <ProtectedRoute>
+                                    <ScheduleEvent />
+                                </ProtectedRoute>
+                            }
+                        />
+
+                        <Route
+                            path="/shared-areas"
+                            element={
+                                <ProtectedRoute>
+                                    <SharedAreas />
+                                </ProtectedRoute>
+                            }
+                        />
+
+                        <Route
+                            path="/my-bookings"
+                            element={
+                                <ProtectedRoute>
+                                    <MyBookings />
+                                </ProtectedRoute>
+                            }
+                        />
+
+                        <Route path="/" element={<Navigate to="/login" replace />} />
+                    </Routes>
+                    <EmergencyButton />
+                </Router>
+            </LanguageProvider>
+        </ThemeProvider>
     );
 }
 

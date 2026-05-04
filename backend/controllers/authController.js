@@ -118,6 +118,7 @@ exports.login = async (req, res) => {
             .cookie('jwt', token, cookieOptions)
             .json({
                 success: true,
+                token,          // ← returned in body so Flutter/mobile can store it
                 user: {
                     id: user.id,
                     username: user.username,
@@ -300,17 +301,26 @@ exports.deleteUser = async (req, res) => {
 exports.getAllUsers = async (req, res) => {
     try {
         const users = await User.findAll();
-
-        res.status(200).json({
-            success: true,
-            users
-        });
-
+        res.status(200).json({ success: true, users });
     } catch (error) {
         console.error('Get all users error:', error);
-        res.status(500).json({
-            success: false,
-            message: 'Server error'
-        });
+        res.status(500).json({ success: false, message: 'Server error' });
+    }
+};
+
+// @desc    Get all active users as contacts (for messaging)
+// @route   GET /api/auth/contacts
+// @access  Private (any authenticated user)
+exports.getContacts = async (req, res) => {
+    try {
+        const db = require('../db');
+        const contacts = await db.query(
+            `SELECT id, username, role FROM users WHERE is_active = 1 AND id != ? ORDER BY username ASC`,
+            [req.user.id]
+        );
+        res.status(200).json({ success: true, contacts });
+    } catch (error) {
+        console.error('Get contacts error:', error);
+        res.status(500).json({ success: false, message: 'Server error' });
     }
 };

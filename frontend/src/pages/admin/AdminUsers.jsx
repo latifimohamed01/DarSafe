@@ -362,30 +362,30 @@ export default function AdminUsersPage() {
 
     return (
         <>
-            <div className="space-y-6">
+            <div className="space-y-6 animate-in fade-in zoom-in-95 duration-500">
                 {/* Header */}
-                <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                <section className="rounded-3xl border border-white/5 bg-neo-panel p-5 shadow-2xl backdrop-blur-md sm:p-6">
                     <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                         <div>
-                            <p className="mb-2 inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-1 text-xs font-black uppercase tracking-[0.18em] text-indigo-700">
+                            <p className="mb-2 inline-flex items-center gap-2 rounded-2xl bg-soft-purple/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-soft-purple border border-soft-purple/30 shadow-[0_0_10px_rgba(149,140,232,0.2)]">
                                 <Users size={14} />
-                                Administration
+                                Root Access
                             </p>
-                            <h1 className="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
-                                Utilisateurs BBL
+                            <h1 className="text-2xl font-black tracking-widest uppercase text-white sm:text-3xl text-shadow-[0_0_10px_#958CE8]">
+                                Grid <span className="text-soft-purple">Entities</span>
                             </h1>
-                            <p className="mt-2 max-w-2xl text-sm text-slate-500 sm:text-base">
-                                Gérez les accès, les rôles et la sécurité de votre plateforme.
+                            <p className="mt-2 max-w-2xl text-sm text-slate-400 font-bold tracking-wide sm:text-base">
+                                Manage network nodes, security clearance, and access protocols.
                             </p>
                         </div>
 
                         <div className="flex flex-col gap-3 sm:flex-row">
                             <button
                                 onClick={fetchUsers}
-                                className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 font-bold text-slate-700 transition hover:border-indigo-200 hover:text-indigo-600"
+                                className="inline-flex items-center justify-center gap-2 rounded-3xl border border-white/10 bg-white/5 px-4 py-3 font-black tracking-widest uppercase text-[10px] text-slate-300 transition hover:border-soft-purple/30 hover:text-soft-purple hover:bg-soft-purple/10 shadow-[0_4px_15px_rgba(255,255,255,0.05)]"
                             >
                                 <RefreshCw size={18} className={loading ? "animate-spin" : ""} />
-                                Rafraîchir
+                                Sync Nodes
                             </button>
 
                             <button
@@ -393,10 +393,10 @@ export default function AdminUsersPage() {
                                     clearAlerts();
                                     setShowCreateModal(true);
                                 }}
-                                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-5 py-3 font-bold text-white shadow-lg shadow-indigo-200 transition hover:bg-indigo-700"
+                                className="inline-flex items-center justify-center gap-2 rounded-3xl border border-soft-purple/50 bg-soft-purple/20 px-5 py-3 font-black tracking-widest uppercase text-[10px] text-soft-purple shadow-[0_4px_20px_rgba(149,140,232,0.2)] transition hover:bg-soft-purple/30"
                             >
                                 <UserPlus size={18} />
-                                Nouvel Utilisateur
+                                Add Entity
                             </button>
                         </div>
                     </div>
@@ -406,22 +406,28 @@ export default function AdminUsersPage() {
                 <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     {stats.map((stat, index) => {
                         const Icon = stat.icon;
+                        // Map old styling classes to the new neon ones based on roles roughly
+                        let iconBgClass = "bg-white/5 text-slate-300 border border-white/10";
+                        if (index === 0) iconBgClass = "bg-soft-purple/10 text-soft-purple border border-soft-purple/30 shadow-[0_4px_15px_rgba(149,140,232,0.2)]";
+                        if (index === 1) iconBgClass = "bg-purple-500/10 text-purple-400 border border-purple-500/30 shadow-[0_4px_15px_rgba(168,85,247,0.2)]";
+                        if (index === 2) iconBgClass = "bg-blue-500/10 text-blue-400 border border-blue-500/30 shadow-[0_4px_15px_rgba(59,130,246,0.2)]";
+                        if (index === 3) iconBgClass = "bg-light-blue/10 text-light-blue border border-light-blue/30 shadow-[0_4px_15px_rgba(0,255,171,0.2)]";
 
                         return (
                             <div
                                 key={index}
-                                className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                                className="rounded-3xl border border-white/5 bg-neo-panel p-5 shadow-lg backdrop-blur-sm transition hover:-translate-y-1 hover:border-soft-purple/30 group"
                             >
                                 <div className="flex items-start justify-between gap-4">
                                     <div>
-                                        <p className="text-xs font-black uppercase tracking-[0.18em] text-slate-400">
+                                        <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-500 group-hover:text-soft-purple transition-colors">
                                             {stat.label}
                                         </p>
-                                        <p className="mt-3 text-3xl font-black text-slate-900">
+                                        <p className="mt-3 text-3xl font-black text-white text-shadow-[0_0_10px_rgba(255,255,255,0.2)]">
                                             {stat.count}
                                         </p>
                                     </div>
-                                    <div className={`rounded-2xl p-3 ${stat.className}`}>
+                                    <div className={`rounded-3xl p-3 ${iconBgClass}`}>
                                         <Icon size={24} />
                                     </div>
                                 </div>
@@ -431,24 +437,24 @@ export default function AdminUsersPage() {
                 </section>
 
                 {/* Search + desktop table */}
-                <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-                    <div className="border-b border-slate-100 p-4 sm:p-5">
+                <section className="overflow-hidden rounded-3xl border border-white/5 bg-neo-panel shadow-2xl backdrop-blur-md">
+                    <div className="border-b border-white/5 p-4 sm:p-5">
                         <div className="relative">
                             <Search
-                                className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                                className="absolute left-4 top-1/2 -translate-y-1/2 text-soft-purple/60"
                                 size={18}
                             />
                             <input
                                 type="text"
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
-                                placeholder="Rechercher par nom, email ou identifiant..."
-                                className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-10 text-sm text-slate-700 outline-none transition focus:border-indigo-300 focus:ring-4 focus:ring-indigo-100"
+                                placeholder="Query grid entities by designation..."
+                                className="w-full rounded-3xl border border-soft-purple/20 bg-black/50 py-3 pl-11 pr-10 text-sm text-white placeholder-slate-500 outline-none transition focus:border-soft-purple focus:ring-2 focus:ring-soft-purple shadow-[inset_0_2px_10px_rgba(0,0,0,0.5)]"
                             />
                             {searchTerm && (
                                 <button
                                     onClick={() => setSearchTerm("")}
-                                    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-slate-600"
+                                    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-white"
                                 >
                                     <X size={16} />
                                 </button>
@@ -459,37 +465,37 @@ export default function AdminUsersPage() {
                     {/* Desktop Table */}
                     <div className="hidden overflow-x-auto lg:block">
                         <table className="min-w-[980px] w-full">
-                            <thead className="bg-slate-50">
-                                <tr className="border-b border-slate-200">
-                                    <th className="px-6 py-4 text-left text-xs font-black uppercase tracking-[0.18em] text-slate-500">
-                                        Utilisateur
+                            <thead className="bg-black/20">
+                                <tr className="border-b border-white/5">
+                                    <th className="px-6 py-4 text-left text-[10px] font-black uppercase tracking-[0.2em] text-soft-purple">
+                                        Entity
                                     </th>
-                                    <th className="px-6 py-4 text-left text-xs font-black uppercase tracking-[0.18em] text-slate-500">
-                                        Contact
+                                    <th className="px-6 py-4 text-left text-[10px] font-black uppercase tracking-[0.2em] text-soft-purple">
+                                        Comms
                                     </th>
-                                    <th className="px-6 py-4 text-left text-xs font-black uppercase tracking-[0.18em] text-slate-500">
-                                        Rôle
+                                    <th className="px-6 py-4 text-left text-[10px] font-black uppercase tracking-[0.2em] text-soft-purple">
+                                        Clearance
                                     </th>
-                                    <th className="px-6 py-4 text-left text-xs font-black uppercase tracking-[0.18em] text-slate-500">
-                                        Statut
+                                    <th className="px-6 py-4 text-left text-[10px] font-black uppercase tracking-[0.2em] text-soft-purple">
+                                        Link Status
                                     </th>
-                                    <th className="px-6 py-4 text-left text-xs font-black uppercase tracking-[0.18em] text-slate-500">
-                                        Création
+                                    <th className="px-6 py-4 text-left text-[10px] font-black uppercase tracking-[0.2em] text-soft-purple">
+                                        Init Date
                                     </th>
-                                    <th className="px-6 py-4 text-center text-xs font-black uppercase tracking-[0.18em] text-slate-500">
-                                        Actions
+                                    <th className="px-6 py-4 text-center text-[10px] font-black uppercase tracking-[0.2em] text-soft-purple">
+                                        Operations
                                     </th>
                                 </tr>
                             </thead>
 
-                            <tbody className="divide-y divide-slate-100">
+                            <tbody className="divide-y divide-white/5 bg-transparent">
                                 {loading ? (
                                     <tr>
                                         <td colSpan={6} className="px-6 py-16 text-center">
-                                            <div className="inline-flex items-center gap-3 text-slate-500">
-                                                <div className="h-5 w-5 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent" />
-                                                <span className="font-medium">
-                                                    Chargement des utilisateurs...
+                                            <div className="inline-flex items-center gap-3 text-soft-purple">
+                                                <div className="h-5 w-5 animate-spin rounded-2xl border-2 border-soft-purple border-t-transparent shadow-[0_4px_15px_#958CE8]" />
+                                                <span className="font-black uppercase tracking-widest text-[10px]">
+                                                    Syncing...
                                                 </span>
                                             </div>
                                         </td>
@@ -497,38 +503,38 @@ export default function AdminUsersPage() {
                                 ) : filteredUsers.length === 0 ? (
                                     <tr>
                                         <td colSpan={6} className="px-6 py-16 text-center">
-                                            <Database size={38} className="mx-auto mb-3 text-slate-300" />
-                                            <p className="font-semibold text-slate-500">
-                                                Aucun utilisateur trouvé
+                                            <Database size={38} className="mx-auto mb-3 text-white/20" />
+                                            <p className="font-black uppercase tracking-widest text-white text-shadow-[0_0_10px_#958CE8]">
+                                                No Entities Detected
                                             </p>
-                                            <p className="mt-1 text-sm text-slate-400">
-                                                Essayez de modifier votre recherche
+                                            <p className="mt-1 text-sm text-slate-500">
+                                                Modify your query parameters
                                             </p>
                                         </td>
                                     </tr>
                                 ) : (
                                     filteredUsers.map((user) => (
-                                        <tr key={user.id} className="transition hover:bg-slate-50">
+                                        <tr key={user.id} className="transition hover:bg-white/5">
                                             <td className="px-6 py-4">
                                                 <div className="flex items-center gap-4">
                                                     <div className="relative">
-                                                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-sky-500 font-black text-white shadow-md">
+                                                        <div className="flex h-12 w-12 items-center justify-center rounded-3xl bg-black border border-white/10 font-black text-white shadow-[0_4px_15px_rgba(255,255,255,0.05)]">
                                                             {(user.first_name?.[0] || user.username?.[0] || "U").toUpperCase()}
                                                         </div>
                                                         <div
-                                                            className={`absolute -bottom-1 -right-1 h-4 w-4 rounded-full border-2 border-white ${
-                                                                user.is_active ? "bg-emerald-500" : "bg-slate-300"
+                                                            className={`absolute -bottom-1 -right-1 h-4 w-4 rounded-2xl border-2 border-black ${
+                                                                user.is_active ? "bg-light-blue shadow-[0_0_10px_#FACC15]" : "bg-slate-500"
                                                             }`}
                                                         />
                                                     </div>
 
                                                     <div className="min-w-0">
-                                                        <div className="truncate font-bold text-slate-800">
+                                                        <div className="truncate font-black text-white uppercase tracking-wide">
                                                             {user.first_name || user.last_name
                                                                 ? `${user.first_name || ""} ${user.last_name || ""}`.trim()
                                                                 : user.username}
                                                         </div>
-                                                        <div className="text-sm text-slate-400">
+                                                        <div className="text-[10px] font-bold uppercase tracking-widest text-soft-purple">
                                                             @{user.username}
                                                         </div>
                                                     </div>
@@ -537,13 +543,13 @@ export default function AdminUsersPage() {
 
                                             <td className="px-6 py-4">
                                                 <div className="space-y-1">
-                                                    <div className="flex items-center gap-2 text-sm text-slate-600">
-                                                        <Mail size={14} className="text-slate-400" />
+                                                    <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                                                        <Mail size={14} className="text-soft-purple/60" />
                                                         <span className="truncate">{user.email || "N/A"}</span>
                                                     </div>
                                                     {user.phone_number && (
-                                                        <div className="flex items-center gap-2 text-sm text-slate-400">
-                                                            <Phone size={14} />
+                                                        <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                                                            <Phone size={14} className="text-soft-purple/60" />
                                                             <span>{user.phone_number}</span>
                                                         </div>
                                                     )}
@@ -552,9 +558,13 @@ export default function AdminUsersPage() {
 
                                             <td className="px-6 py-4">
                                                 <span
-                                                    className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-black uppercase tracking-[0.14em] ${getRoleBadgeClass(
-                                                        user.role
-                                                    )}`}
+                                                    className={`inline-flex items-center gap-1.5 rounded-2xl px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.14em] ${
+                                                        user.role === 'admin' ? "bg-purple-500/10 text-purple-400 border border-purple-500/30 shadow-[0_0_10px_rgba(168,85,247,0.2)]" :
+                                                        user.role === 'resident' ? "bg-blue-500/10 text-blue-400 border border-blue-500/30 shadow-[0_0_10px_rgba(59,130,246,0.2)]" :
+                                                        user.role === 'agent de securité' ? "bg-rose-500/10 text-rose-400 border border-rose-500/30 shadow-[0_0_10px_rgba(244,63,94,0.2)]" :
+                                                        user.role === 'agent de maintenance' ? "bg-amber-500/10 text-amber-400 border border-amber-500/30 shadow-[0_0_10px_rgba(245,158,11,0.2)]" :
+                                                        "bg-white/5 text-slate-300 border border-white/10"
+                                                    }`}
                                                 >
                                                     {getRoleIcon(user.role)}
                                                     {getRoleLabel(user.role)}
@@ -564,19 +574,19 @@ export default function AdminUsersPage() {
                                             <td className="px-6 py-4">
                                                 <button
                                                     onClick={() => handleToggleStatus(user)}
-                                                    className={`rounded-full border px-3 py-1.5 text-xs font-black uppercase tracking-[0.14em] transition ${
+                                                    className={`rounded-2xl border px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.14em] transition ${
                                                         user.is_active
-                                                            ? "border-emerald-200 bg-emerald-50 text-emerald-600 hover:bg-emerald-100"
-                                                            : "border-slate-200 bg-slate-100 text-slate-500 hover:bg-slate-200"
+                                                            ? "border-light-blue/30 bg-light-blue/10 text-light-blue hover:bg-light-blue/20 shadow-[0_0_10px_rgba(0,255,171,0.1)]"
+                                                            : "border-slate-500 bg-black text-slate-500 hover:bg-white/5"
                                                     }`}
                                                 >
-                                                    {user.is_active ? "Actif" : "En attente / Inactif"}
+                                                    {user.is_active ? "Linked" : "Offline"}
                                                 </button>
                                             </td>
 
                                             <td className="px-6 py-4">
-                                                <div className="flex items-center gap-2 text-sm text-slate-500">
-                                                    <Calendar size={14} className="text-slate-300" />
+                                                <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">
+                                                    <Calendar size={14} className="text-soft-purple/60" />
                                                     {formatDate(user.created_at)}
                                                 </div>
                                             </td>
@@ -585,24 +595,24 @@ export default function AdminUsersPage() {
                                                 <div className="flex items-center justify-center gap-2">
                                                     <button
                                                         onClick={() => openEditModal(user)}
-                                                        className="rounded-xl p-2 text-slate-400 transition hover:bg-indigo-50 hover:text-indigo-600"
-                                                        title="Modifier"
+                                                        className="rounded-2xl p-2 text-slate-400 border border-transparent transition hover:border-soft-purple/30 hover:bg-soft-purple/10 hover:text-soft-purple"
+                                                        title="Modify"
                                                     >
                                                         <Edit2 size={18} />
                                                     </button>
 
                                                     <button
                                                         onClick={() => openPasswordModal(user)}
-                                                        className="rounded-xl p-2 text-slate-400 transition hover:bg-orange-50 hover:text-orange-600"
-                                                        title="Changer mot de passe"
+                                                        className="rounded-2xl p-2 text-slate-400 border border-transparent transition hover:border-orange-500/30 hover:bg-orange-500/10 hover:text-orange-400"
+                                                        title="Force Key Reset"
                                                     >
                                                         <Lock size={18} />
                                                     </button>
 
                                                     <button
                                                         onClick={() => handleDeleteUser(user)}
-                                                        className="rounded-xl p-2 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
-                                                        title="Supprimer"
+                                                        className="rounded-2xl p-2 text-slate-400 border border-transparent transition hover:border-rose-500/30 hover:bg-rose-500/10 hover:text-rose-400"
+                                                        title="Purge"
                                                     >
                                                         <Trash2 size={18} />
                                                     </button>
@@ -618,67 +628,71 @@ export default function AdminUsersPage() {
                     {/* Mobile cards */}
                     <div className="space-y-4 p-4 lg:hidden">
                         {loading ? (
-                            <div className="flex items-center justify-center gap-3 rounded-3xl border border-slate-200 bg-slate-50 px-4 py-10 text-slate-500">
-                                <div className="h-5 w-5 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent" />
-                                <span className="font-medium">Chargement des utilisateurs...</span>
+                            <div className="flex items-center justify-center gap-3 rounded-3xl border border-white/5 bg-black/20 p-10 text-soft-purple shadow-[0_4px_15px_rgba(149,140,232,0.05)]">
+                                <div className="h-5 w-5 animate-spin rounded-2xl border-2 border-soft-purple border-t-transparent" />
+                                <span className="font-black tracking-widest uppercase text-[10px]">Syncing...</span>
                             </div>
                         ) : filteredUsers.length === 0 ? (
-                            <div className="rounded-3xl border border-slate-200 bg-slate-50 px-4 py-10 text-center">
-                                <Database size={34} className="mx-auto mb-3 text-slate-300" />
-                                <p className="font-semibold text-slate-500">
-                                    Aucun utilisateur trouvé
+                            <div className="rounded-3xl border border-white/5 bg-black/20 p-10 text-center shadow-[0_4px_15px_rgba(149,140,232,0.05)]">
+                                <Database size={34} className="mx-auto mb-3 text-white/20" />
+                                <p className="font-black tracking-widest uppercase text-white shadow-[0_0_10px_#958CE8]">
+                                    No Entities Found
                                 </p>
                             </div>
                         ) : (
                             filteredUsers.map((user) => (
                                 <div
                                     key={user.id}
-                                    className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm"
+                                    className="rounded-3xl border border-white/5 bg-neo-panel p-5 shadow-lg backdrop-blur-md"
                                 >
                                     <div className="flex items-start gap-3">
                                         <div className="relative">
-                                            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-sky-500 font-black text-white">
+                                            <div className="flex h-12 w-12 items-center justify-center rounded-3xl bg-black border border-white/10 font-black text-white shadow-[0_4px_15px_rgba(255,255,255,0.05)]">
                                                 {(user.first_name?.[0] || user.username?.[0] || "U").toUpperCase()}
                                             </div>
                                             <div
-                                                className={`absolute -bottom-1 -right-1 h-4 w-4 rounded-full border-2 border-white ${
-                                                    user.is_active ? "bg-emerald-500" : "bg-slate-300"
+                                                className={`absolute -bottom-1 -right-1 h-4 w-4 rounded-2xl border-2 border-black ${
+                                                    user.is_active ? "bg-light-blue shadow-[0_0_10px_#FACC15]" : "bg-slate-500"
                                                 }`}
                                             />
                                         </div>
 
                                         <div className="min-w-0 flex-1">
-                                            <p className="truncate font-bold text-slate-900">
+                                            <p className="truncate font-black uppercase text-white tracking-wide">
                                                 {user.first_name || user.last_name
                                                     ? `${user.first_name || ""} ${user.last_name || ""}`.trim()
                                                     : user.username}
                                             </p>
-                                            <p className="text-sm text-slate-400">@{user.username}</p>
+                                            <p className="text-[10px] font-bold tracking-widest text-soft-purple uppercase">@{user.username}</p>
 
                                             <div className="mt-3 space-y-2">
-                                                <div className="flex items-center gap-2 text-sm text-slate-600">
-                                                    <Mail size={14} className="text-slate-400" />
+                                                <div className="flex items-center gap-2 text-[10px] uppercase font-bold tracking-widest text-slate-400">
+                                                    <Mail size={14} className="text-soft-purple/60" />
                                                     <span className="truncate">{user.email || "N/A"}</span>
                                                 </div>
 
                                                 {user.phone_number && (
-                                                    <div className="flex items-center gap-2 text-sm text-slate-500">
-                                                        <Phone size={14} className="text-slate-400" />
+                                                    <div className="flex items-center gap-2 text-[10px] uppercase font-bold tracking-widest text-slate-400">
+                                                        <Phone size={14} className="text-soft-purple/60" />
                                                         <span>{user.phone_number}</span>
                                                     </div>
                                                 )}
 
-                                                <div className="flex items-center gap-2 text-sm text-slate-500">
-                                                    <Calendar size={14} className="text-slate-400" />
+                                                <div className="flex items-center gap-2 text-[10px] uppercase font-bold tracking-widest text-slate-400">
+                                                    <Calendar size={14} className="text-soft-purple/60" />
                                                     <span>{formatDate(user.created_at)}</span>
                                                 </div>
                                             </div>
 
                                             <div className="mt-4 flex flex-wrap items-center gap-2">
                                                 <span
-                                                    className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-black uppercase tracking-[0.14em] ${getRoleBadgeClass(
-                                                        user.role
-                                                    )}`}
+                                                    className={`inline-flex items-center gap-1.5 rounded-2xl px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.14em] ${
+                                                        user.role === 'admin' ? "bg-purple-500/10 text-purple-400 border border-purple-500/30" :
+                                                        user.role === 'resident' ? "bg-blue-500/10 text-blue-400 border border-blue-500/30" :
+                                                        user.role === 'agent de securité' ? "bg-rose-500/10 text-rose-400 border border-rose-500/30" :
+                                                        user.role === 'agent de maintenance' ? "bg-amber-500/10 text-amber-400 border border-amber-500/30" :
+                                                        "bg-white/5 text-slate-300 border border-white/10"
+                                                    }`}
                                                 >
                                                     {getRoleIcon(user.role)}
                                                     {getRoleLabel(user.role)}
@@ -686,39 +700,39 @@ export default function AdminUsersPage() {
 
                                                 <button
                                                     onClick={() => handleToggleStatus(user)}
-                                                    className={`rounded-full border px-3 py-1.5 text-xs font-black uppercase tracking-[0.14em] ${
+                                                    className={`rounded-2xl border px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.14em] ${
                                                         user.is_active
-                                                            ? "border-emerald-200 bg-emerald-50 text-emerald-600"
-                                                            : "border-slate-200 bg-slate-100 text-slate-500"
+                                                            ? "border-light-blue/30 bg-light-blue/10 text-light-blue shadow-[0_0_10px_rgba(0,255,171,0.1)]"
+                                                            : "border-slate-500 bg-black text-slate-500"
                                                     }`}
                                                 >
-                                                    {user.is_active ? "Actif" : "En attente / Inactif"}
+                                                    {user.is_active ? "Linked" : "Offline"}
                                                 </button>
                                             </div>
 
                                             <div className="mt-4 flex flex-wrap gap-2">
                                                 <button
                                                     onClick={() => openEditModal(user)}
-                                                    className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                                                    className="inline-flex items-center gap-2 rounded-3xl border border-soft-purple/20 px-3 py-2 text-[10px] uppercase tracking-widest font-black text-soft-purple transition hover:bg-soft-purple/10"
                                                 >
                                                     <Edit2 size={16} />
-                                                    Modifier
+                                                    Mod
                                                 </button>
 
                                                 <button
                                                     onClick={() => openPasswordModal(user)}
-                                                    className="inline-flex items-center gap-2 rounded-2xl border border-orange-200 px-3 py-2 text-sm font-semibold text-orange-600 transition hover:bg-orange-50"
+                                                    className="inline-flex items-center gap-2 rounded-3xl border border-orange-500/20 px-3 py-2 text-[10px] uppercase tracking-widest font-black text-orange-400 transition hover:bg-orange-500/10"
                                                 >
                                                     <Lock size={16} />
-                                                    Mot de passe
+                                                    Key
                                                 </button>
 
                                                 <button
                                                     onClick={() => handleDeleteUser(user)}
-                                                    className="inline-flex items-center gap-2 rounded-2xl border border-rose-200 px-3 py-2 text-sm font-semibold text-rose-600 transition hover:bg-rose-50"
+                                                    className="inline-flex items-center gap-2 rounded-3xl border border-rose-500/20 px-3 py-2 text-[10px] uppercase tracking-widest font-black text-rose-400 transition hover:bg-rose-500/10"
                                                 >
                                                     <Trash2 size={16} />
-                                                    Supprimer
+                                                    Purge
                                                 </button>
                                             </div>
                                         </div>
@@ -734,20 +748,20 @@ export default function AdminUsersPage() {
             {(error || success) && (
                 <div className="fixed bottom-5 right-5 z-50 max-w-sm">
                     <div
-                        className={`flex items-start gap-3 rounded-2xl border bg-white px-4 py-3 shadow-2xl ${
+                        className={`flex items-start gap-3 rounded-3xl border bg-black/80 backdrop-blur-md px-4 py-3 shadow-[0_4px_20px_rgba(0,0,0,0.5)] ${
                             error
-                                ? "border-rose-200 text-rose-600"
-                                : "border-emerald-200 text-emerald-600"
+                                ? "border-rose-500/50 text-rose-400 shadow-[inset_0_0_10px_rgba(244,63,94,0.2)]"
+                                : "border-light-blue/50 text-light-blue shadow-[inset_0_0_10px_rgba(0,255,171,0.2)]"
                         }`}
                     >
                         {error ? <AlertCircle size={18} /> : <CheckCircle size={18} />}
-                        <p className="flex-1 text-sm font-medium">{error || success}</p>
+                        <p className="flex-1 text-[10px] uppercase font-black tracking-widest mt-0.5">{error || success}</p>
                         <button
                             onClick={() => {
                                 setError("");
                                 setSuccess("");
                             }}
-                            className="text-slate-400 transition hover:text-slate-600"
+                            className="text-slate-500 transition hover:text-white"
                         >
                             <X size={16} />
                         </button>
@@ -757,45 +771,45 @@ export default function AdminUsersPage() {
 
             {/* Modal */}
             {(showCreateModal || showEditModal || showPasswordModal) && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
-                    <div className="w-full max-w-2xl overflow-hidden rounded-3xl bg-white shadow-2xl">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+                    <div className="w-full max-w-2xl overflow-hidden rounded-3xl border border-white/10 bg-black/90 shadow-[0_0_30px_rgba(149,140,232,0.1)]">
                         <div
-                            className={`px-6 py-5 text-white sm:px-8 ${
+                            className={`px-6 py-5 sm:px-8 border-b ${
                                 showPasswordModal
-                                    ? "bg-gradient-to-r from-orange-500 to-rose-500"
-                                    : "bg-gradient-to-r from-indigo-600 to-sky-500"
+                                    ? "bg-orange-500/10 border-orange-500/30 text-orange-400"
+                                    : "bg-soft-purple/10 border-soft-purple/30 text-soft-purple"
                             }`}
                         >
                             <div className="flex items-start justify-between gap-4">
                                 <div>
-                                    <p className="text-xs font-black uppercase tracking-[0.18em] text-white/70">
-                                        Gestion utilisateur
+                                    <p className="text-[10px] font-black uppercase tracking-[0.18em] opacity-80">
+                                        Entity Sub-Routine
                                     </p>
-                                    <h2 className="mt-1 text-2xl font-black">
+                                    <h2 className="mt-1 text-2xl font-black uppercase tracking-widest text-shadow-[0_0_10px_currentColor]">
                                         {showCreateModal
-                                            ? "Nouvel utilisateur"
+                                            ? "Initialize Node"
                                             : showEditModal
-                                            ? "Modifier le profil"
-                                            : "Changer le mot de passe"}
+                                            ? "Modify Parameters"
+                                            : "Force Decryption Key"}
                                     </h2>
                                 </div>
 
                                 <button
                                     onClick={closeAllModals}
-                                    className="rounded-xl p-2 transition hover:bg-white/15"
+                                    className="rounded-2xl p-2 transition hover:bg-white/10"
                                 >
                                     <X size={22} />
                                 </button>
                             </div>
                         </div>
 
-                        <div className="max-h-[70vh] space-y-6 overflow-y-auto p-6 sm:p-8">
+                        <div className="max-h-[70vh] space-y-6 overflow-y-auto p-6 sm:p-8 custom-scrollbar">
                             {(showCreateModal || showEditModal) && (
-                                <div className="space-y-6">
+                                <div className="space-y-6 text-white">
                                     <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                                         <div>
-                                            <label className="mb-1 block text-sm font-semibold text-slate-700">
-                                                Prénom
+                                            <label className="mb-2 block text-[10px] font-black uppercase tracking-[0.2em] text-soft-purple">
+                                                First Alpha
                                             </label>
                                             <input
                                                 type="text"
@@ -805,7 +819,7 @@ export default function AdminUsersPage() {
                                                         ? setNewUser({ ...newUser, first_name: e.target.value })
                                                         : setEditUser({ ...editUser, first_name: e.target.value })
                                                 }
-                                                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none transition focus:border-indigo-300 focus:ring-4 focus:ring-indigo-100"
+                                                className="w-full rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none transition focus:border-indigo-300 focus:ring-4 focus:ring-indigo-100"
                                                 placeholder="Jean"
                                             />
                                         </div>
@@ -822,7 +836,7 @@ export default function AdminUsersPage() {
                                                         ? setNewUser({ ...newUser, last_name: e.target.value })
                                                         : setEditUser({ ...editUser, last_name: e.target.value })
                                                 }
-                                                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none transition focus:border-indigo-300 focus:ring-4 focus:ring-indigo-100"
+                                                className="w-full rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none transition focus:border-indigo-300 focus:ring-4 focus:ring-indigo-100"
                                                 placeholder="Dupont"
                                             />
                                         </div>
@@ -840,7 +854,7 @@ export default function AdminUsersPage() {
                                                     ? setNewUser({ ...newUser, username: e.target.value })
                                                     : setEditUser({ ...editUser, username: e.target.value })
                                             }
-                                            className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none transition focus:border-indigo-300 focus:ring-4 focus:ring-indigo-100"
+                                            className="w-full rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none transition focus:border-indigo-300 focus:ring-4 focus:ring-indigo-100"
                                         />
                                     </div>
 
@@ -856,7 +870,7 @@ export default function AdminUsersPage() {
                                                     ? setNewUser({ ...newUser, email: e.target.value })
                                                     : setEditUser({ ...editUser, email: e.target.value })
                                             }
-                                            className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none transition focus:border-indigo-300 focus:ring-4 focus:ring-indigo-100"
+                                            className="w-full rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none transition focus:border-indigo-300 focus:ring-4 focus:ring-indigo-100"
                                         />
                                     </div>
 
@@ -872,7 +886,7 @@ export default function AdminUsersPage() {
                                                         ? setNewUser({ ...newUser, role: e.target.value })
                                                         : setEditUser({ ...editUser, role: e.target.value })
                                                 }
-                                                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none transition focus:border-indigo-300 focus:ring-4 focus:ring-indigo-100"
+                                                className="w-full rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none transition focus:border-indigo-300 focus:ring-4 focus:ring-indigo-100"
                                             >
                                                 <option value="admin">Admin</option>
                                                 <option value="resident">Résident</option>
@@ -893,7 +907,7 @@ export default function AdminUsersPage() {
                                                         ? setNewUser({ ...newUser, phone_number: e.target.value })
                                                         : setEditUser({ ...editUser, phone_number: e.target.value })
                                                 }
-                                                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none transition focus:border-indigo-300 focus:ring-4 focus:ring-indigo-100"
+                                                className="w-full rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none transition focus:border-indigo-300 focus:ring-4 focus:ring-indigo-100"
                                                 placeholder="+33 6 12 34 56 78"
                                             />
                                         </div>
@@ -912,7 +926,7 @@ export default function AdminUsersPage() {
                                                         onChange={(e) =>
                                                             setNewUser({ ...newUser, password: e.target.value })
                                                         }
-                                                        className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 pr-11 outline-none transition focus:border-indigo-300 focus:ring-4 focus:ring-indigo-100"
+                                                        className="w-full rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 pr-11 outline-none transition focus:border-indigo-300 focus:ring-4 focus:ring-indigo-100"
                                                         placeholder="••••••"
                                                     />
                                                     <button
@@ -939,7 +953,7 @@ export default function AdminUsersPage() {
                                                                 confirm_password: e.target.value
                                                             })
                                                         }
-                                                        className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 pr-11 outline-none transition focus:border-indigo-300 focus:ring-4 focus:ring-indigo-100"
+                                                        className="w-full rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 pr-11 outline-none transition focus:border-indigo-300 focus:ring-4 focus:ring-indigo-100"
                                                         placeholder="••••••"
                                                     />
                                                     <button
@@ -961,7 +975,7 @@ export default function AdminUsersPage() {
                                     )}
 
                                     {showEditModal && (
-                                        <label className="flex items-center gap-3 rounded-2xl bg-slate-50 px-4 py-3">
+                                        <label className="flex items-center gap-3 rounded-3xl bg-slate-50 px-4 py-3">
                                             <input
                                                 type="checkbox"
                                                 checked={editUser.is_active}
@@ -983,7 +997,7 @@ export default function AdminUsersPage() {
 
                             {showPasswordModal && (
                                 <div className="space-y-5">
-                                    <div className="rounded-2xl border border-orange-100 bg-orange-50 p-4">
+                                    <div className="rounded-3xl border border-orange-100 bg-orange-50 p-4">
                                         <div className="flex gap-3">
                                             <AlertCircle
                                                 className="mt-0.5 shrink-0 text-orange-600"
@@ -1010,7 +1024,7 @@ export default function AdminUsersPage() {
                                                         new_password: e.target.value
                                                     })
                                                 }
-                                                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 pr-11 outline-none transition focus:border-orange-300 focus:ring-4 focus:ring-orange-100"
+                                                className="w-full rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 pr-11 outline-none transition focus:border-orange-300 focus:ring-4 focus:ring-orange-100"
                                                 placeholder="••••••"
                                             />
                                             <button
@@ -1037,7 +1051,7 @@ export default function AdminUsersPage() {
                                                         confirm_password: e.target.value
                                                     })
                                                 }
-                                                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 pr-11 outline-none transition focus:border-orange-300 focus:ring-4 focus:ring-orange-100"
+                                                className="w-full rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 pr-11 outline-none transition focus:border-orange-300 focus:ring-4 focus:ring-orange-100"
                                                 placeholder="••••••"
                                             />
                                             <button
@@ -1053,12 +1067,12 @@ export default function AdminUsersPage() {
                             )}
                         </div>
 
-                        <div className="flex flex-col-reverse gap-3 border-t border-slate-100 bg-slate-50 px-6 py-5 sm:flex-row sm:justify-end sm:px-8">
+                        <div className="flex flex-col-reverse gap-3 border-t border-white/10 bg-black/50 px-6 py-5 sm:flex-row sm:justify-end sm:px-8">
                             <button
                                 onClick={closeAllModals}
-                                className="rounded-2xl px-5 py-3 font-bold text-slate-600 transition hover:bg-slate-100 hover:text-slate-800"
+                                className="rounded-3xl px-5 py-3 font-black tracking-widest uppercase text-[10px] text-slate-500 transition hover:bg-white/5 hover:text-white"
                             >
-                                Annuler
+                                Cancel
                             </button>
 
                             <button
@@ -1069,17 +1083,17 @@ export default function AdminUsersPage() {
                                         ? handleUpdateUser
                                         : handleChangePassword
                                 }
-                                className={`rounded-2xl px-6 py-3 font-bold text-white shadow-lg transition ${
+                                className={`rounded-3xl border px-6 py-3 font-black tracking-widest uppercase text-[10px] shadow-lg transition ${
                                     showPasswordModal
-                                        ? "bg-orange-600 hover:bg-orange-700"
-                                        : "bg-indigo-600 hover:bg-indigo-700"
+                                        ? "bg-orange-500/20 border-orange-500/50 text-orange-400 hover:bg-orange-500/30 shadow-[0_4px_15px_rgba(249,115,22,0.2)]"
+                                        : "bg-soft-purple/20 border-soft-purple/50 text-soft-purple hover:bg-soft-purple/30 shadow-[0_4px_15px_rgba(149,140,232,0.2)]"
                                 }`}
                             >
                                 {showCreateModal
-                                    ? "Créer l'utilisateur"
+                                    ? "Initialize"
                                     : showEditModal
-                                    ? "Mettre à jour"
-                                    : "Appliquer le changement"}
+                                    ? "Commit Edit"
+                                    : "Execute Key Reset"}
                             </button>
                         </div>
                     </div>

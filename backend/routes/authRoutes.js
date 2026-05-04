@@ -9,7 +9,8 @@ const {
     changePassword,
     updateUser,
     deleteUser,
-    getAllUsers
+    getAllUsers,
+    getContacts
 } = require('../controllers/authController');
 const { protect, authorize, isOwnerOrAdmin } = require('../middleware/authMiddleware');
 
@@ -75,6 +76,7 @@ router.post('/logout', logout);
 
 // Protected routes (any authenticated user)
 router.get('/me', protect, getMe);
+router.get('/contacts', protect, getContacts);
 router.post('/change-password', protect, changePasswordValidation, changePassword);
 
 // Admin only routes
