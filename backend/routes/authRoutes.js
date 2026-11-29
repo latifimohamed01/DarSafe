@@ -10,7 +10,9 @@ const {
     updateUser,
     deleteUser,
     getAllUsers,
-    getContacts
+    getContacts,
+    getMyQRCode,
+    verifyResident
 } = require('../controllers/authController');
 const { protect, authorize, isOwnerOrAdmin } = require('../middleware/authMiddleware');
 
@@ -76,8 +78,12 @@ router.post('/logout', logout);
 
 // Protected routes (any authenticated user)
 router.get('/me', protect, getMe);
+router.get('/my-qrcode', protect, getMyQRCode);
 router.get('/contacts', protect, getContacts);
 router.post('/change-password', protect, changePasswordValidation, changePassword);
+
+// Verify Resident QR Code (for security/admin)
+router.get('/verify-resident/:id', protect, authorize('admin', 'security', 'agent de securité'), verifyResident);
 
 // Admin only routes
 router.get('/users', protect, authorize('admin'), getAllUsers);

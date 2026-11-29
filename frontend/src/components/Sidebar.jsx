@@ -17,7 +17,10 @@ import {
     Moon,
     Globe,
     MapPin,
-    Bookmark
+    Bookmark,
+    QrCode,
+    UserPlus,
+    History
 } from 'lucide-react';
 import api from '../utils/api';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -145,6 +148,16 @@ const Sidebar = ({ isOpen = false, onClose = () => {} }) => {
                 icon: Bookmark,
                 label: 'My Bookings',
                 path: '/my-bookings'
+            },
+            {
+                icon: QrCode,
+                label: 'My QR Code',
+                path: '/my-qrcode'
+            },
+            {
+                icon: UserPlus,
+                label: 'Visitors',
+                path: '/visitors'
             }
         ];
 
@@ -158,6 +171,11 @@ const Sidebar = ({ isOpen = false, onClose = () => {} }) => {
                 icon: Users,
                 label: t('nav.users'),
                 path: '/admin/admin-users'
+            });
+            items.splice(3, 0, {
+                icon: History,
+                label: 'Visitor History',
+                path: '/admin/visitor-history'
             });
         }
 

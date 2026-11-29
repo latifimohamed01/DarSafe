@@ -1,0 +1,112 @@
+
+# =====================================
+# NODE.JS - BACKEND / FRONTEND
+# =====================================
+
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Build files
+dist/
+build/
+coverage/
+.next/
+.nuxt/
+out/
+
+# Cache
+.cache/
+.parcel-cache/
+.eslintcache/
+.vite/
+
+# =====================================
+# FLUTTER / DART - MOBILE
+# =====================================
+
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+.flutter-automation/
+
+# Android
+**/android/.gradle/
+**/android/local.properties
+**/android/captures/
+**/android/.cxx/
+
+# iOS
+**/ios/Pods/
+**/ios/.symlinks/
+**/ios/Flutter/Flutter.framework
+**/ios/Flutter/Flutter.podspec
+**/ios/Runner/GeneratedPluginRegistrant.*
+
+# =====================================
+# JAVA / SPRING BOOT (IF USED)
+# =====================================
+
+*.class
+*.jar
+*.war
+*.ear
+target/
+.gradle/
+.gradle-cache/
+
+# =====================================
+# IDE / EDITORS
+# =====================================
+
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+
+# =====================================
+# OPERATING SYSTEM
+# =====================================
+
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# =====================================
+# LOGS AND TEMPORARY FILES
+# =====================================
+
+*.log
+logs/
+tmp/
+temp/
+
+# =====================================
+# DATABASE / LOCAL DATA
+# =====================================
+
+*.sqlite
+*.sqlite3
+*.db
+
+# =====================================
+# SECRETS / KEYS
+# =====================================
+
+*.pem
+*.key
+*.p12
+*.pfx
+service-account*.json

@@ -4,6 +4,7 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import AdminUsers from './pages/admin/AdminUsers';
 import AdminApprovals from './pages/admin/AdminApprovals';
+import AdminVisitorHistory from './pages/admin/AdminVisitorHistory';
 import AdminLayout from './components/AdminLayout';
 import ConversationsPage from './pages/Conversation';
 import ReportIncident from './pages/ReportIncident';
@@ -17,6 +18,8 @@ import SharedAreas from './pages/SharedAreas';
 import MyBookings from './pages/MyBookings';
 import Dashboard from './pages/Dashboard';
 import EmergencyButton from './components/EmergencyButton';
+import MyQRCode from './pages/MyQRCode';
+import VisitorManagement from './pages/VisitorManagement';
 
 // General protected route: only checks if user is logged in
 const ProtectedRoute = ({ children }) => {
@@ -83,6 +86,14 @@ function App() {
                             element={
                                 <AdminRoute>
                                     <AdminApprovals />
+                                </AdminRoute>
+                            }
+                        />
+                        <Route
+                            path="/admin/visitor-history"
+                            element={
+                                <AdminRoute>
+                                    <AdminVisitorHistory />
                                 </AdminRoute>
                             }
                         />
@@ -164,6 +175,24 @@ function App() {
                             element={
                                 <ProtectedRoute>
                                     <MyBookings />
+                                </ProtectedRoute>
+                            }
+                        />
+
+                        <Route
+                            path="/my-qrcode"
+                            element={
+                                <ProtectedRoute>
+                                    <MyQRCode />
+                                </ProtectedRoute>
+                            }
+                        />
+
+                        <Route
+                            path="/visitors"
+                            element={
+                                <ProtectedRoute>
+                                    <VisitorManagement />
                                 </ProtectedRoute>
                             }
                         />

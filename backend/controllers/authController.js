@@ -173,6 +173,29 @@ exports.getMe = async (req, res) => {
     }
 };
 
+// @desc    Get user's personal QR Code
+// @route   GET /api/auth/my-qrcode
+// @access  Private
+exports.getMyQRCode = async (req, res) => {
+    try {
+        const QRCode = require('qrcode');
+        // We can just use the user's ID or username as their permanent QR token
+        const qrData = JSON.stringify({ userId: req.user.id, username: req.user.username });
+        const qrDataURL = await QRCode.toDataURL(qrData);
+
+        res.status(200).json({
+            success: true,
+            qrCode: qrDataURL
+        });
+    } catch (error) {
+        console.error('Get my QR code error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Server error generating QR code'
+        });
+    }
+};
+
 // @desc    Change password
 // @route   POST /api/auth/change-password
 // @access  Private
@@ -322,5 +345,36 @@ exports.getContacts = async (req, res) => {
     } catch (error) {
         console.error('Get contacts error:', error);
         res.status(500).json({ success: false, message: 'Server error' });
+    }
+};
+
+// @desc    Verify a resident by ID (for security scanner)
+// @route   GET /api/auth/verify-resident/:id
+// @access  Private (Admin/Security)
+exports.verifyResident = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const user = await User.findById(id);
+
+        if (!user) {
+            return res.status(404).json({ success: false, message: 'Resident not found or invalid QR Code' });
+        }
+
+        if (user.is_active === 0) {
+            return res.status(403).json({ success: false, message: 'Resident account is inactive' });
+        }
+
+        res.status(200).json({
+            success: true,
+            message: 'Welcome, the gate is opened',
+            user: {
+                id: user.id,
+                username: user.username,
+                role: user.role
+            }
+        });
+    } catch (error) {
+        console.error('Verify resident error:', error);
+        res.status(500).json({ success: false, message: 'Server error verifying resident' });
     }
 };

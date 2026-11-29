@@ -16,6 +16,7 @@ const dashboardRoutes = require('./routes/dashboardRoutes');
 const bookingRoutes = require('./routes/bookingRoutes');
 const sharedAreaRoutes = require('./routes/sharedAreaRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
+const visitorRoutes = require('./routes/visitorRoutes');
 const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -155,6 +156,7 @@ app.get('/health', async (req, res) => {
         app.use('/api/bookings', bookingRoutes);
         app.use('/api/shared-areas', sharedAreaRoutes);
         app.use('/api/notifications', notificationRoutes);
+        app.use('/api/visitors', visitorRoutes);
 
         //
         // 404 handler
